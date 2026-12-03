@@ -8,7 +8,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![version](https://img.shields.io/badge/version-1.2.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.3.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-DSH%20Web%20UI-purple)](https://github.com/Iceseas)
 
@@ -42,10 +42,16 @@
 | ⚠️ | **异常轮次** | 某轮花费 ≥ 最近 20 轮中位数的 5 倍、且至少多花 1 分钱时，播报里标「⚠ 比平时贵 N 倍」，概览的「最近一轮」也会标黄；样本不足 5 轮不判断 |
 | 📈 | **缓存命中率 · 花费趋势** | 概览的 token 行右侧直接给缓存命中率（≥80% 绿 / ≥50% 灰 / 更低橙）；用量页签有近 14 天柱状图与日均，没有观测数据的那天用本机估算兜底 |
 | 🧮 | **余额构成** | 主卡「充值 / 赠金」下面是一条 3px 细比例条，悬停看各自占比，不占卡片高度 |
+| 💾 | **账本备份 · 导出** | 每天自动留一份 `.bak-日期`（最近 7 份）；JSON 坏档会被隔离成 `.corrupt-<时间戳>` 并自动回退最近备份，不再静默清零；设置页可导出 CSV / JSON、导入旧账本、一键「恢复上一份备份」 |
+| 💬 | **会话成本** | 每轮记账带 `sessionId`，面板「本对话」给这个对话花了多少、几轮、什么模型（宿主只留最近 40 个会话） |
+| 🔮 | **可用天数 · 本月预计 · 小时曲线** | 按最近 7 天日均算余额还能用几天，外推本月花费；用量页有今日 24 小时花费条（官网 `hours` 口径） |
+| 🕵️ | **外部消耗告警** | 余额口径比本机估算多花 ¥1 以上时提示「可能是别的客户端在用同一个 key」 |
+| 🌙 | **夜间免打扰 · 桌面通知 · 减少动效** | 免打扰时段不响音效也不弹通知（试听不受影响）；余额/预算预警由宿主发 Windows 通知；`noMotion` 关掉全部动画 |
 | 🔄 | **新版提示** | 宿主每 6 小时查一次 GitHub Releases（失败 30 分钟后重试、结果落盘，离线 / 限流静默），设置页底部显示「已是最新」或「发现新版本 vX」，也能手动检查 |
 | 🚨 | **余额 / 预算告警** | 低于预警线或超出今日预算时换慌张脸，拟人播报 + 「去充值」/「看用量」+「知道啦」双按钮 |
 | 📒 | **用量记录** | 「记录」页签里按今日 / 近 7 天 / 全部筛选、按模型名或日期搜索，结果按日期分组；可清空今日、清空全部、重置基线 |
 | ⚙️ | **设置页** | 在 **DSH 设置 → 左侧导航** 里有独立一页「小鲸鱼 / Whale」（就在「喵记忆」下方）；同时也在 **DSH 设置 → 插件 → dsh-ds-whale** 由宿主按 schema 自动生成表单。右键菜单里的「打开小鲸鱼设置」会直接跳到这一页 |
+| 👆 | **触屏长按** | 触屏 / 无右键设备长按小鲸鱼 520ms 弹出右键菜单；松手不再被当成点击刷新 |
 | 🖱️ | **手感** | 拖拽移动 + 位置记忆（存「贴哪一边 + 距那条边多远」，窗口拉大拉小都跟边不跟距离走）、以**页面中线**判定左右吸附、大小滑块；鲸鱼可以拖到窗口最上面，此时播报气泡与详情面板会自动翻到下方（按实测高度判断），常驻小气泡垂直居中跟随，都不会被窗口边缘裁掉 |
 
 <div align="center">
@@ -124,6 +130,7 @@ dsh plugin add github:Iceseas/dsh-ds-whale#vX.Y.Z
 ## 🔐 数据与隐私
 
 - 唯一数据文件：`$DSH_HOME/.dsh-ds-whale.json`（Windows 默认 `C:\Users\<你>\.dsh\.dsh-ds-whale.json`），**只存在本机**。
+- 同目录下还有自动备份 `*.bak-YYYY-MM-DD`（最近 7 份）和坏档隔离文件 `*.corrupt-<时间戳>`，都只在本地磁盘，不上传。
 - 只保存：余额观测、官网用量缓存、每日汇总、每轮金额。**不保存任何对话内容**，不上传任何数据。
 - 外部请求只有四类，都用你本机已有的凭据（第三条、第四条不带任何凭据）：
   1. `GET https://api.deepseek.com/user/balance`（Bearer `DEEPSEEK_API_KEY`）
@@ -146,9 +153,14 @@ dsh plugin add github:Iceseas/dsh-ds-whale#vX.Y.Z
 | 每轮消耗播报 `turnPop` | 关掉就不弹播报 |
 | 余额预警线 `warnBelow` | 低于该值换慌张脸提醒，0 = 关闭 |
 | 今日预算 `dailyBudget` | 超出时提醒一次，0 = 不限 |
+| 月度预算 `monthlyBudget` | 本月累计超预算时提示一次，用量页签「本月」显示进度，0 = 不限 |
+| 夜间免打扰 `quietFrom` / `quietTo` | 本地时间 HH:MM；区间内不播音效、不弹每轮播报，试听不受影响。两格留空 = 关闭 |
+| 桌面通知 `notifyDesktop` | 余额破线 / 超预算时由宿主推 Windows 通知（PowerShell 气泡，不依赖浏览器授权）；设置页可一键测试 |
+| 减少动效 `noMotion` | 关掉挂件、气泡、面板的动画与过渡 |
+| 自定义价表 `priceJson` | JSON，两档 flash / pro 的 hit / miss / out（各 `[空闲, 高峰]` 元/百万 tokens），`models` 可把任意模型名映射到档位；留空 = 内置 DeepSeek 价。坏 JSON 不会生效 |
 | 刷新间隔 `refreshMs` | 余额自动刷新周期（15s–1h） |
 | 提示音 `soundOn` / `soundVolume` | 轮末提示音与音量 |
-| 中线吸附 `snap` | 拖拽结束后贴到最近一侧（按页面中线判定） |
+| 靠近边缘吸附 `snap` | 松手点离左/右边 64px 以内才吸附，其余位置自由摆放（位置存档 v3，兼容旧档） |
 | 峰谷时段 `showPeak` | 常驻气泡顶上是否显示时段状态带（高峰/空闲、全价/5 折、切换倒计时）；关掉后气泡只剩你选的数字 |
 | 点击刷新间隔 `clickCooldownMs` | 左键点鲸鱼刷新的最小间隔（2000–120000ms，默认 6000），防止连点打爆余额接口 |
 | 开机打招呼 `greetOnStart` | 每次打开 DSH 是否按昵称问好 |
@@ -183,8 +195,10 @@ DeepSeek 的 usage 里 `totalTokens = inputTokens + outputTokens + cacheReadToke
 | `/update` | 手动检查新版（POST）：回包是整份 `/state`，`update` 字段带 `latest / hasUpdate / url` |
 | `/weather` | 今日天气（`{force?, city?}`）：零 token；设置里没城市时返回 `{ok:false, error:"need-city"}`，查不到城市是 `geocode-failed`，联网失败是 `geocode-offline`（两种提示语不同） |
 | `/settings` | 写设置：`{"patch":{...}}` 改运行时，`{"config":{...}}` 写进 profile 的 `cordis.patch.yml` |
-| `/ledger` | `clear-today` / `clear-all` / `ack-adjust` / `rebaseline` |
+| `/ledger` | `clear-today` / `clear-all` / `ack-adjust` / `rebaseline` / `restore-backup`（用最近一份自动备份回滚） |
 | `/history` | 按模型名或日期检索历史 |
+| `/export?format=csv\|json` | 下载账本：CSV（带 BOM，Excel 双击可开）或完整 JSON（可再导入） |
+| `/import` | 导入导出的 JSON：按轮去重合并，金额取两边较大值（不同口径不相加） |
 | `/client-hello` | 前端自检回报（build / 当前情绪），用于排查 |
 | `GET /avatar.png` | 形象 PNG，支持 `?size=128`、`&mood=angry\|blush\|panic\|greet\|think`，带 ETag |
 | `/avatar/upload` | 上传立绘：`{mood, name, big, small, tiny}`，三张都是浏览器处理好的 512 / 128（calm 还有 64）PNG（base64）；宿主只校验 PNG 与尺寸再落盘，回包带新的 `avatars` 元数据 |
@@ -210,6 +224,7 @@ dsh-ds-whale/
 └── package.json
 ```
 
+- 账本相关改动跑 `node scripts/test-ledger-v13.mjs`（备份轮转 / 坏档恢复 / 无备份降级 / CSV / 导入去重 / 月度汇总 / 预算 clamp 共 9 项）。
 - 改 `lib/client.js`：DSH 的 client-hmr 会热重载（必要时 Ctrl+Shift+R 硬刷新一次，避免旧模块实例叠在新实例下面）。
 - 改 `lib/index.js`：需要重载 Host 半（插件管理器里关/开一次该插件）。
 - 音效文件存在 `$DSH_HOME/dsh-ds-whale-sounds/<scene>`（scene = `greet` / `turn` / `click` / `warn` / `peak`），元数据跟着 `.dsh-ds-whale.json` 走；直接往目录里放同名文件、或删掉文件，下次启动都会按磁盘重新对账。

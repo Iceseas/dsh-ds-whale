@@ -8,7 +8,7 @@
 
 [简体中文](README.md) · **English**
 
-[![version](https://img.shields.io/badge/version-1.2.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.3.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-DSH%20Web%20UI-purple)](https://github.com/Iceseas)
 
@@ -146,6 +146,10 @@ Either way, **restart DSH** afterwards — the plugin has host-side code (`lib/i
 | Per-turn narration `turnPop` | Turn it off and no narration popup appears |
 | Warning line `warnBelow` | Below this value she switches to the panicking face; 0 = off |
 | Daily budget `dailyBudget` | Alert once when exceeded; 0 = unlimited |
+| Monthly budget `monthlyBudget` | Alert once when this month's spend exceeds it; the Usage tab shows progress (0 = unlimited) |
+| Quiet hours `quietFrom` / `quietTo` | Local HH:MM; no sounds or turn bubbles in that window (preview still plays). Leave both empty to disable |
+| Desktop notifications `notifyDesktop` | System notification on balance / budget alerts; the browser asks for permission once |
+| Reduce motion `noMotion` | Disable widget, bubble and panel animations |
 | Refresh interval `refreshMs` | Balance auto-refresh period (15s–1h) |
 | Chime `soundOn` / `soundVolume` | End-of-turn chime and volume |
 | Midline snap `snap` | Snap to the nearest side after dragging (judged by the page midline) |
@@ -183,8 +187,10 @@ Prefix `/api/dsh-ds-whale`, same-origin `POST` (reachable only from the local br
 | `/update` | Manual update check (POST); the response is the full `/state`, with `latest / hasUpdate / url` under `update` |
 | `/weather` | Today's weather (`{force?, city?}`): zero tokens. Returns `{ok:false, error:"need-city"}` when no city is configured, `geocode-failed` when the city isn't found, `geocode-offline` on network failure (the two have different messages) |
 | `/settings` | Write settings: `{"patch":{...}}` changes runtime state, `{"config":{...}}` writes into the profile's `cordis.patch.yml` |
-| `/ledger` | `clear-today` / `clear-all` / `ack-adjust` / `rebaseline` |
+| `/ledger` | `clear-today` / `clear-all` / `ack-adjust` / `rebaseline` / `restore-backup` (roll back to the newest automatic backup) |
 | `/history` | Search history by model name or date |
+| `/export?format=csv\|json` | Download the ledger as CSV (BOM, opens in Excel) or the full JSON (re-importable) |
+| `/import` | Import that JSON: merged per turn with dedupe; money fields take the larger side |
 | `/client-hello` | Front-end self-report (build / current mood) for troubleshooting |
 | `GET /avatar.png` | Avatar PNG; supports `?size=128` and `&mood=angry\|blush\|panic\|greet\|think`; ETag enabled |
 | `/avatar/upload` | Upload art: `{mood, name, big, small, tiny}` — three browser-processed PNGs at 512 / 128 (plus 64 for calm), base64; the host only validates the PNG signature and dimensions before writing, and responds with the new `avatars` metadata |
