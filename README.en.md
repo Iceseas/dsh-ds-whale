@@ -207,19 +207,15 @@ dsh-ds-whale/
 ├── lib/client.js     # Client half: dock UI, mood animation, narration, settings page components
 ├── assets/           # six poses + small sizes
 ├── locale/           # meta.title / meta.description
-├── scripts/gen-avatars.mjs  # batch-generate the poses via local Agnes (six moods)
-├── scripts/cut-bg.ps1       # white → transparent (4-edge flood fill + edge feathering)
-├── scripts/build-avatar.ps1 # trim to bbox + downscale to 512/128/64
-├── scripts/finalize-avatars.ps1 # chains the two steps above
-├── tools/avatar-selftest/      # upload-pipeline self-test (pixels + headless Chrome + host routes)
 ├── cordis.patch.yml  # plugin line declaration
 └── package.json
 ```
 
+- Only the runtime files are published. `scripts/` and `tools/` are local development helpers and are not part of the repository.
 - Editing `lib/client.js`: DSH's client-hmr hot-reloads it (do one Ctrl+Shift+R hard refresh if needed, so an old module instance doesn't sit under the new one).
 - Editing `lib/index.js`: reload the host half (toggle the plugin off/on in the plugin manager).
 - Sound files live in `$DSH_HOME/dsh-ds-whale-sounds/<scene>` (`greet` / `turn` / `click` / `warn` / `peak`); metadata travels with `.dsh-ds-whale.json`. Dropping same-named files in that directory (or deleting them) is reconciled from disk on the next start.
-- Poses: `node scripts/gen-avatars.mjs` (requires DSH running + `dsh-agnes-studio` installed with `AGNES_API_KEY` configured) generates six images into `avatar-out/` from `CHARACTER` + `POSES`; then `& scripts\finalize-avatars.ps1 -SrcDir avatar-out -OutDir avatar-out\final -Pad 0.02` removes the white background, trims to the bbox and exports 512/128/64; finally overwrite `assets/`. File prefixes are fixed as `whale` / `whale-angry` / `whale-blush` / `whale-panic` / `whale-greet` / `whale-think`; the host serves them straight from `MOOD_FILES` (`mood=greet` / `mood=think`). Swapping art no longer means touching files: use the six upload rows under “Avatar art” in Settings (the browser removes the background, crops and scales — white JPG borders included). The scripts remain for batch generation, and dropping same-named files into `~/.dsh/dsh-ds-whale-assets/` still works. After changing the algorithm run `python tools/avatar-selftest/selftest.py`: it covers the pixel pipeline, a headless-Chrome end-to-end pass and the host routes.
+- Poses: use the six upload rows under “Avatar art” in Settings (the browser removes the background, crops and scales — white JPG borders included); dropping same-named files into `~/.dsh/dsh-ds-whale-assets/` still works, and `assets/` holds the bundled fallbacks.
 
 ## 📄 License
 

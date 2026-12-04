@@ -215,20 +215,15 @@ dsh-ds-whale/
 ├── lib/client.js     # Client 半：挂件 UI、情绪动画、播报、设置页组件
 ├── assets/           # 六种状态立绘 + 小尺寸
 ├── locale/           # meta.title / meta.description
-├── scripts/gen-avatars.mjs  # 调本机 Agnes 批量生成立绘（六种 mood）
-├── scripts/cut-bg.ps1       # 白底转透明（四边泛洪 + 边缘羽化）
-├── scripts/build-avatar.ps1 # 裁 bbox + 缩 512/128/64
-├── scripts/finalize-avatars.ps1 # 串起上面两步
-├── tools/avatar-selftest/      # 立绘上传链路自测（像素 + 无头 Chrome + 宿主路由）
 ├── cordis.patch.yml  # 插件行声明
 └── package.json
 ```
 
-- 账本相关改动跑 `node scripts/test-ledger-v13.mjs`（备份轮转 / 坏档恢复 / 无备份降级 / CSV / 导入去重 / 月度汇总 / 预算 clamp 共 9 项）。
+- 仓库只发布插件运行文件；`scripts/` 和 `tools/` 是本地开发辅助，不随仓库发布。
 - 改 `lib/client.js`：DSH 的 client-hmr 会热重载（必要时 Ctrl+Shift+R 硬刷新一次，避免旧模块实例叠在新实例下面）。
 - 改 `lib/index.js`：需要重载 Host 半（插件管理器里关/开一次该插件）。
 - 音效文件存在 `$DSH_HOME/dsh-ds-whale-sounds/<scene>`（scene = `greet` / `turn` / `click` / `warn` / `peak`），元数据跟着 `.dsh-ds-whale.json` 走；直接往目录里放同名文件、或删掉文件，下次启动都会按磁盘重新对账。
-- 立绘：`node scripts/gen-avatars.mjs`（需要 DSH 在跑 + 已装 `dsh-agnes-studio` 且配好 `AGNES_API_KEY`）会按 `CHARACTER` + `POSES` 生成六张到 `avatar-out/`；再 `& scripts\finalize-avatars.ps1 -SrcDir avatar-out -OutDir avatar-out\final -Pad 0.02` 做去白底、裁 bbox、导出 512/128/64；最后覆盖 `assets/`。文件前缀固定为 `whale` / `whale-angry` / `whale-blush` / `whale-panic` / `whale-greet` / `whale-think`，宿主按 `MOOD_FILES` 直接发图（`mood=greet` / `mood=think`）。现在换立绘不用再碰文件：设置页「形象立绘」六行各自上传即可（浏览器端自动去白底 / 裁边 / 缩放，jpg 的白边也能处理）。脚本仍保留给批量生成用；手动放 `~/.dsh/dsh-ds-whale-assets/` 同名覆盖也依然生效。改了算法就跑 `python tools/avatar-selftest/selftest.py`：像素管线、无头 Chrome 端到端、宿主路由校验三段一起过。
+- 立绘：设置页「形象立绘」六行各自上传即可（浏览器端自动去白底 / 裁边 / 缩放，jpg 的白边也能处理）；手动放 `~/.dsh/dsh-ds-whale-assets/` 同名覆盖也依然生效，`assets/` 里是内置兜底图。
 
 ## 📄 License
 
