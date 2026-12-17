@@ -8,7 +8,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![version](https://img.shields.io/badge/version-1.4.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.5.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-DSH%20Web%20UI-purple)](https://github.com/Iceseas)
 
@@ -21,6 +21,8 @@
 装进 DSH profile、重启一次，它就会出现在右下角：开机按昵称打招呼；左键点一下立刻刷新余额（默认 6s 冷却）；右键菜单能看余额详情、今日天气、打开设置；余额读 DSH 凭据 `DEEPSEEK_API_KEY`（或 DSH 里的 DeepSeek 登录态）；今日花费直接取官网用量接口，和 `platform.deepseek.com/usage` **同源同数字**；每轮结束用可爱语气播报这轮花了多少；六张手绘立绘随场景切换。天气由宿主进程取 Open-Meteo（取不到时自动换 wttr.in 兜底；本机设了系统代理时自动走代理，否则直连），**零 token**，永远不经过模型。所有数据只存在本机 `$DSH_HOME/.dsh-ds-whale.json`。界面支持**中文 / English**，默认跟随系统语言。
 
 > **1.0 正式版**：接口与设置项已冻结。最大的新增是**设置页直接换立绘**——上传 jpg / png / webp / bmp，自动去白底、按人物裁切缩放，不用再跑脚本，也不用手动换文件。
+
+> **1.5.0 新增**：右键「放到桌面」可把完整小鲸鱼放到桌面任意位置（同一套功能，透明区域不挡鼠标）；右键「思考与对话」用天气气泡同款样式的打字机实时显示当前思考与回复，DSH 在后台也会更新；余额气泡 10 秒无互动自动收起；去掉鲸鱼与余额气泡的投影。
 
 ## ✨ 它做什么
 

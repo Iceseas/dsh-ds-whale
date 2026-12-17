@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小鲸鱼桌面挂件</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: #0f172a;
+  }
+  #root {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #settings-root {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    pointer-events: auto;
+  }
+  #settings-root[hidden] { display: none; }
+  .whale-settings-backdrop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background: rgba(15, 23, 42, .26);
+    pointer-events: auto;
+  }
+  .whale-settings-card {
+    width: min(640px, calc(100vw - 96px));
+    max-height: min(84vh, 780px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(15, 23, 42, .16);
+    background: #f6f8fb;
+    color: #0f172a;
+  }
+  .whale-settings-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(127, 127, 127, .18);
+  }
+  .whale-settings-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .2px;
+  }
+  .whale-settings-close {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid rgba(127, 127, 127, .26);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .whale-settings-close:hover {
+    background: rgba(127, 127, 127, .16);
+  }
+  .whale-settings-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 10px 20px 22px;
+    font-size: 13px;
+    color: #0f172a;
+  }
+  #fatal {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2147483600;
+    max-width: min(620px, 80vw);
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid #dc2626;
+    background: #ffffff;
+    color: #991b1b;
+    font-size: 13px;
+    line-height: 1.6;
+    pointer-events: auto;
+  }
+  #fatal[hidden] { display: none; }
+  html[data-theme="dark"] .whale-settings-card {
+    background: #1c2027;
+    border-color: rgba(255, 255, 255, .2);
+    color: #e9edf4;
+  }
+  html[data-theme="dark"] .whale-settings-body {
+    color: #e9edf4;
+  }
+</style>
+<script>
+(function () {
+  /* ---------- 模块注册表：DSH 的 vendor chunk 和鲸鱼客户端都会往这里注册 ---------- */
+  var records = new Map();
+  window.__WHALE_MODULE_RECORDS__ = records;
+  window.__ModuleLoader__ = {
+    load: function (rec) {
+      if (rec && rec.id) records.set(rec.chunk || rec.id, rec);
+    }
+  };
+
+  /* ---------- 持久化 localStorage（origin 端口每次可能不同，所以存到主进程的文件里） ---------- */
+  var bridge = window.dshWhaleDesktop || {};
+  try {
+    var initial = bridge.initialState || {};
+    for (var key in initial) {
+      if (Object.prototype.hasOwnProperty.call(initial, key)) {
+        window.localStorage.setItem(key, initial[key]);
+      }
+    }
+  } catch (err) {}
+  try {
+    var rawSet = Storage.prototype.setItem;
+    var rawRemove = Storage.prototype.removeItem;
+    var rawClear = Storage.prototype.clear;
+    function isWhaleKey(k) { return /^dsh-ds-whale/.test(String(k)); }
+    Storage.prototype.setItem = function (k, v) {
+      var r = rawSet.call(this, k, v);
+      if (this === window.localStorage && isWhaleKey(k) && bridge.kvSet) {
+        try { bridge.kvSet(String(k), String(v)); } catch (err) {}
+      }
+      return r;
+    };
+    Storage.prototype.removeItem = function (k) {
+      var r = rawRemove.call(this, k);
+      if (this === window.localStorage && isWhaleKey(k) && bridge.kvDelete) {
+        try { bridge.kvDelete(String(k)); } catch (err) {}
+      }
+      return r;
+    };
+    Storage.prototype.clear = function () {
+      var r = rawClear.call(this);
+      if (this === window.localStorage && bridge.kvClear) {
+        try { bridge.kvClear(); } catch (err) {}
+      }
+      return r;
+    };
+  } catch (err) {}
+})();
+</script>
+<script>window.__WHALE_DESKTOP_BOOT__ = __WHALE_DESKTOP_BOOT_JSON__;</script>
+</head>
+<body>
+<div id="root"></div>
+<div id="settings-root" hidden></div>
+<div id="fatal" hidden></div>
+
+<!-- DSH 自带的 React 19 运行时（@deepseek-ai/dsh-client-ui-react 的同一份生产构建） -->
+<script src="./vendor/client.rolldown-runtime.js"></script>
+<script src="./vendor/client.react.js"></script>
+<script src="./vendor/client.react-dom.js"></script>
+<script src="./vendor/client.react-dom-client.js"></script>
+<script src="./vendor/client.react-jsx-runtime.js"></script>
+<!-- 同一份小鲸鱼客户端 -->
+<script src="./whale-client.js"></script>
+<script src="./bootstrap.js"></script>
+</body>
+</html>

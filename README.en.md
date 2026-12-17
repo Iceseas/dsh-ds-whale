@@ -8,7 +8,7 @@
 
 [简体中文](README.md) · **English**
 
-[![version](https://img.shields.io/badge/version-1.4.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.5.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-DSH%20Web%20UI-purple)](https://github.com/Iceseas)
 
@@ -21,6 +21,8 @@ A little whale docked in the bottom-right corner: balance, today's official spen
 Install it into your DSH profile, reload once, and she shows up in the bottom-right corner. She greets you by nickname on startup; a left click refreshes the balance (6s cooldown by default); the right-click menu has balance details, today's weather and the settings page. Balance comes from the DSH credential `DEEPSEEK_API_KEY` (or your DSH DeepSeek sign-in), today's spend is pulled straight from the official usage API (the same numbers as `platform.deepseek.com/usage`), every turn's cost is narrated in a cute voice, and she switches between six hand-drawn expressions. Weather is fetched from Open-Meteo by the host process, with `wttr.in` as an automatic fallback; it uses your system proxy (`HTTPS_PROXY` / Windows proxy settings) when one is configured and falls back to a direct connection — **zero tokens**, never through a model. Everything is stored locally in `$DSH_HOME/.dsh-ds-whale.json`. The UI is available in **中文 / English**, auto-selected from your system locale.
 
 > **1.0 stable**: APIs and settings are frozen. The headline addition is **swapping poses right in Settings** — upload jpg / png / webp / bmp and the browser removes the background, crops and scales it; no scripts, no file juggling.
+
+> **New in 1.5.0**: the right-click menu can move the full whale onto your desktop anywhere (same feature set, mouse passes through empty areas); "Thinking & reply" shows the current reasoning and response as a live typewriter bubble styled and sized like today's weather bubble, even while DSH is in the background; the balance bubble hides after 10 seconds without interaction; whale and bubble drop shadows are gone.
 
 ## ✨ What it does
 
