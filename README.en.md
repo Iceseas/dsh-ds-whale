@@ -22,7 +22,7 @@ Install it into your DSH profile, reload once, and she shows up in the bottom-ri
 
 > **1.0 stable**: APIs and settings are frozen. The headline addition is **swapping poses right in Settings** — upload jpg / png / webp / bmp and the browser removes the background, crops and scales it; no scripts, no file juggling.
 
-> **New in 1.5.0**: the right-click menu can move the full whale onto your desktop anywhere (same feature set, mouse passes through empty areas); "Thinking & reply" shows the current reasoning and response as a live typewriter bubble styled and sized like today's weather bubble, even while DSH is in the background; the balance bubble hides after 10 seconds without interaction; whale and bubble drop shadows are gone.
+> **New in 1.5.0**: the right-click menu can move the full whale onto your desktop anywhere (same feature set, mouse passes through empty areas); "Thinking & reply" shows the current reasoning and response as a live typewriter bubble styled and sized like today's weather bubble, even while DSH is in the background, and includes a message box plus send button so you can post straight to the current conversation; the balance bubble hides after 10 seconds without interaction; whale and bubble drop shadows are gone.
 
 ## ✨ What it does
 
